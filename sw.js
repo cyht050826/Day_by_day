@@ -1,4 +1,4 @@
-const base=self.registration.scope,key="day-by-day:"+base+":14";
+const base=self.registration.scope,key="day-by-day:"+base+":15";
 const paths=["splash.css","screen.css","app.css","splash.js","prompts.js","app.js","index.html","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png"].map(n=>new URL(n,base).href);
 self.addEventListener("install",e=>e.waitUntil(caches.open(key).then(c=>c.addAll(paths.map(p=>new Request(p,{cache:"reload"}))))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("day-by-day:"+base+":")&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

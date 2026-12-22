@@ -421,7 +421,7 @@
     const c=data.community,host=$('#communityCard');host.innerHTML='';
     const av=document.createElement('span');av.className='hero-avatar';const meta=document.createElement('span');meta.className='hero-meta';
     const b=document.createElement('b'),sm=document.createElement('small');
-    if(c.on){setAvatarEl(av,curUser(),maskInitial({name:c.nickname}));applyFrame(av,data.equip.frame);b.textContent=c.nickname||c.username;sm.textContent='@'+c.username+' · 个人简介待开放';}
+    if(c.on){setAvatarEl(av,curUser(),maskInitial({name:c.nickname}));applyFrame(av,data.equip.frame);b.textContent=c.nickname||c.username;sm.textContent='@'+c.username+' · '+(c.bio||'本机旅人资料');}
     else{av.textContent='◌';b.textContent='登录社区';sm.textContent='用头像和昵称加入旅人们的广场';}
     meta.append(b,sm);const ch=document.createElement('span');ch.className='drawer-chev';ch.textContent='›';host.append(av,meta,ch);
   }
@@ -478,10 +478,15 @@
 
   // ===== community (local profile for now) =====
   function renderCommunity(){
-    const c=data.community;$('#communityLogin').hidden=c.on;$('#communityHome').hidden=!c.on;
-    if(c.on){setAvatarEl($('#cmAvatar'),curUser(),maskInitial({name:c.nickname||c.username}));$('#cmNick').textContent=c.nickname||c.username;$('#cmUser').textContent='@'+c.username;$('#cmBio').textContent=c.bio||data.equip.sign||'个人简介 · 之后再开放编辑';$('#cmTitle').textContent=data.equip.title||'';applyFrame($('#cmAvatar'),data.equip.frame);}
+    const c=data.community,home=$('#communityHome');home.hidden=!c.on;$('#communityLogin').hidden=c.on;
+    home.classList.toggle('community-home-active',c.on);
+    $('#cmCharCount').textContent=data.personas.length;$('#cmPresetCount').textContent=data.presets.length;$('#cmMemoryCount').textContent=data.memories.length;
+    if(c.on){setAvatarEl($('#cmAvatar'),curUser(),maskInitial({name:c.nickname||c.username}));$('#cmNick').textContent=c.nickname||c.username;$('#cmUser').textContent='@'+c.username;$('#cmBio').textContent=c.bio||data.equip.sign||'还没有写简介，先让这里留一片空白。';$('#cmTitle').textContent=data.equip.title||'';applyFrame($('#cmAvatar'),data.equip.frame);}
     else{$('#cmUsername').value=c.username||'';$('#cmNickname').value=c.nickname||(curUser().name||'').trim();}
   }
+  $('#cmEditBio').addEventListener('click',()=>ask({title:'编辑个人简介',hint:'仅保存在当前浏览器，最多 120 字',value:data.community.bio||'',ok:'保存'},v=>{data.community.bio=v.slice(0,120);save();renderCommunity();renderCommunityCard();}));
+  $('#cmPresets').addEventListener('click',()=>openScreen('presets'));
+  $('#cmMemories').addEventListener('click',()=>openScreen('memory'));
   $('#cmLogin').addEventListener('click',()=>{
     const u=$('#cmUsername').value.trim(),n=$('#cmNickname').value.trim();
     if(!/^[A-Za-z0-9_\u4e00-\u9fa5]{2,20}$/.test(u)){toast('用户名需为 2–20 位字母、数字、下划线或汉字');return;}
@@ -2557,6 +2562,18 @@
     for(const p of olds)p.name='旧预设备份 · '+p.id;
     if(!prior.length||wasActive||!data.activePreset)data.presets.unshift(lp);
     if(!data.activePreset||wasActive)data.activePreset=lp.id;save();
+  }
+  // Add new built-in sections once; never overwrite existing edits or switch presets.
+  if((data.presetSeed||0)<5){
+    for(const pr of data.presets.filter(p=>p.name==='系统内置提示词')){
+      const order=ordOf(pr);let at=order.findIndex(r=>r.identifier==='chatHistory');if(at<0)at=order.length;
+      for(const c of LIVE.prompts.filter(p=>['live_consent','live_memory','live_scene','live_repair','live_reality'].includes(p.id))){
+        if(pr.prompts.some(p=>p.identifier===c.id))continue;
+        pr.prompts.push({identifier:c.id,name:c.name,role:'system',content:c.content,system_prompt:false,marker:false,when:c.when||''});
+        order.splice(at++,0,{identifier:c.id,enabled:true});
+      }
+    }
+    data.presetSeed=5;save();
   }
   $('#prLive').addEventListener('click',()=>{const lp=livePreset();data.presets.push(lp);save();renderPrList();toast('已添加「系统内置提示词」');});
 
