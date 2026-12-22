@@ -13,4 +13,4 @@ body>.app>main:has(>#page-home.active){padding-bottom:0!important}
 #page-chat>.chat-shell{padding-bottom:var(--dock-pad,4px)!important}
 #scr-screenfit .fit-row input{min-width:0;touch-action:pan-y}
 .settings-screen .set-scroll{padding-bottom:calc(24px + var(--dock-pad,4px))}
-#scr-screenfit::after{content:"底栏预览　·　来信　 设置　 表情包　 换羽";box-sizing:border-box;display:grid;place-items:center;flex:0 0 var(--dbd-dock,58px);height:var(--dbd-dock,58px);min-height:0;margin-bottom:var(--dock-pad,4px);background:#fff;color:#535757;font-size:11px;border-block:1px solid #ddd;pointer-events:none}
+#scr-screenfit::after{content:"底栏预览　·　来信　 设置　 表情包　 换羽";box-sizing:border-box;display:grid;place-items:center;flex:0 0 calc(var(--dbd-dock,58px) + var(--dock-pad,4px));height:calc(var(--dbd-dock,58px) + var(--dock-pad,4px));min-height:0;margin-bottom:0;background:#fff;color:#535757;font-size:11px;border-block:1px solid #ddd;pointer-events:none}
