@@ -1,25 +1,17 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-<meta name="theme-color" content="#171818" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Day by Day" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" />
-<link rel="icon" type="image/png" href="icon-192.png" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#171818">
 <title>候鸟来信 · 飞笺</title>
-<link rel=stylesheet href="app.css">
-<link rel=stylesheet href="splash.css">
-<link rel=stylesheet href="screen.css">
 </head>
 <body>
-<!-- The application body is unchanged below this line. -->
-<div id="app-placeholder"></div>
-<script src="prompts.js"></script>
-<script src="app.js"></script>
+<script>
+fetch("https://raw.githubusercontent.com/cyht050826/Day_by_day/33977bbedcf077541a19997e53310c570839279c/index.html", {cache:"no-store"})
+  .then(function(r){ if(!r.ok) throw new Error("entry fetch failed"); return r.text(); })
+  .then(function(html){ document.open(); document.write(html); document.close(); })
+  .catch(function(){ document.body.textContent="应用入口加载失败，请刷新重试"; });
+</script>
 </body>
 </html>
