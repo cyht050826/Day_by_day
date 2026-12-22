@@ -1,0 +1,5 @@
+const base=self.registration.scope,key='day-by-day:'+base+':13';
+const paths=["splash.css","screen.css","app.css","splash.js","prompts.js","app.js","index.html","manifest.webmanifest","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png"].map(n=>new URL(n,base).href);
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(paths.map(p=>new Request(p,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('day-by-day:'+base+':')&&k!==key).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(r.mode==='navigate')u.search='';const p=u.href===base?new URL('index.html',base).href:u.href;if(!paths.includes(p))return;e.respondWith(fetch(r,{cache:'no-cache'}).then(res=>{if(!res.ok||res.redirected)return res;const cp=res.clone();return caches.open(key).then(c=>c.put(p,cp)).catch(()=>{}).then(()=>res)}).catch(()=>caches.open(key).then(c=>c.match(p)).then(v=>v||Response.error())));});
