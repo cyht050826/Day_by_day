@@ -754,7 +754,17 @@
       <button type="button" class="mini-btn cm-edit" id="cmEditBio">编辑简介</button>
       <div class="cm-stats" aria-label="本机创作统计"><div><b id="cmCharCount">0</b><span>角色</span></div><div><b id="cmPresetCount">0</b><span>预设</span></div><div><b id="cmMemoryCount">0</b><span>记忆</span></div></div>
       <section class="cm-workspace"><div class="set-label">MY JOURNEY · 我的旅途</div><p>把一路收集的灵感，整理成自己的小小世界。</p><div class="cm-shortcuts"><button type="button" id="cmPresets">预设词库 <span>整理对话风格 →</span></button><button type="button" id="cmMemories">记忆手札 <span>回看相处片段 →</span></button></div></section>
-      <section class="cm-service"><b>驿站，还在准备相逢</b><p>未来在这里分享角色与故事。目前未连接社区服务，没有公开动态；资料和创作仅保存在当前浏览器中，请记得备份。</p></section>
+      <section class="cm-community">
+        <div class="cm-section-head"><div><div class="set-label">COMMUNITY · 旅人广场</div><p>分享日常、灵感与正在创作的故事。</p></div><span class="cm-local-state">本机模式</span></div>
+        <div class="cm-compose">
+          <textarea id="cmPostText" maxlength="1000" placeholder="今天有什么想留下的？"></textarea>
+          <div class="cm-compose-foot"><input id="cmPostTag" maxlength="20" placeholder="添加话题（可选）" /><button type="button" id="cmPublish">发布动态</button></div>
+        </div>
+        <div class="cm-feed-tools"><b>动态</b><span id="cmFeedCount">0 条动态</span></div>
+        <input id="cmSearch" class="cm-search" type="search" placeholder="搜索动态内容或话题" />
+        <div id="cmFeed" class="cm-feed" aria-live="polite"></div>
+      </section>
+      <section class="cm-service"><b>联机接口预留中</b><p>现在的动态、点赞和评论仅保存在当前浏览器，不会被其他用户看到。后端部署后可接入账号、云端动态与跨设备同步；当前不会伪装成已联机状态。</p></section>
       <div style="text-align:center;margin-top:16px"><button type="button" class="mini-btn danger" id="cmLogout">退出社区</button></div>
     </div>
   </div>
