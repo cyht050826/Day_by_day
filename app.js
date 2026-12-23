@@ -280,7 +280,8 @@
   data.user=(data.user&&Array.isArray(data.user.masks)&&data.user.masks.length)?data.user:{active:'m1',masks:[{id:'m1',maskName:'默认面具',name:'',age:'',desc:'',avatar:''}]};
   if(!data.user.masks.some(m=>m.id===data.user.active))data.user.active=data.user.masks[0].id;
   data.api={image:{url:'',model:'',size:'1024x1024',style:'',...((data.api||{}).image||{})},tts:{url:'',model:'',voice:'',speed:'1',format:'mp3',auto:false,...((data.api||{}).tts||{})}};
-  data.community={on:false,username:'',nickname:'',bio:'',...(data.community||{})};
+  data.community={on:false,username:'',nickname:'',bio:'',posts:[],...(data.community||{})};
+  data.community.posts=Array.isArray(data.community.posts)?data.community.posts:[];
   data.equip={title:'',sign:'',frame:'',...(data.equip||{})};
   data.usage={total:0,since:Date.now(),days:{},...(data.usage||{})};data.usage.days||={};
   data.apiLog=Array.isArray(data.apiLog)?data.apiLog:[];
@@ -477,14 +478,68 @@
   $('#userAvatarInput').addEventListener('change',async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{curUser().avatar=await squareAvatar(f);save();renderMaskList();fillMaskForm();}catch{toast('头像读取失败');}});
 
   // ===== community (local profile for now) =====
+  function communityDate(ts){
+    const d=new Date(ts||Date.now());
+    return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+  }
+  function renderCommunityFeed(){
+    const c=data.community,host=$('#cmFeed'),q=($('#cmSearch').value||'').trim().toLowerCase();
+    host.innerHTML='';
+    const posts=[...(c.posts||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).filter(p=>!q||[p.text,p.author,p.tag].some(v=>String(v||'').toLowerCase().includes(q)));
+    $('#cmFeedCount').textContent=(c.posts||[]).length+' 条动态';
+    if(!posts.length){
+      const empty=document.createElement('div');empty.className='cm-empty';
+      empty.textContent=q?'没有找到相关动态。':'这里还很安静。写下第一条动态，留下今天的片段吧。';host.append(empty);return;
+    }
+    posts.forEach(p=>{
+      const card=document.createElement('article');card.className='cm-post';card.dataset.postId=p.id;
+      const head=document.createElement('div');head.className='cm-post-head';
+      const avatar=document.createElement('span');avatar.className='cm-post-avatar';avatar.textContent=(p.author||'旅人').slice(0,1);
+      const identity=document.createElement('div');identity.className='cm-post-identity';
+      const author=document.createElement('b');author.textContent=p.author||'旅人';
+      const meta=document.createElement('small');meta.textContent='@'+(p.username||'traveler')+' · '+communityDate(p.createdAt);
+      identity.append(author,meta);head.append(avatar,identity);
+      if(p.username===c.username){const del=document.createElement('button');del.type='button';del.className='cm-post-delete';del.dataset.postDelete=p.id;del.textContent='···';del.setAttribute('aria-label','删除动态');head.append(del);}
+      const body=document.createElement('p');body.className='cm-post-body';body.textContent=p.text||'';
+      card.append(head,body);
+      if(p.tag){const tag=document.createElement('span');tag.className='cm-post-tag';tag.textContent='# '+p.tag;card.append(tag);}
+      const actions=document.createElement('div');actions.className='cm-post-actions';
+      const like=document.createElement('button');like.type='button';like.dataset.postLike=p.id;like.className='cm-post-action'+((p.likes||[]).includes(c.username)?' liked':'');like.textContent='♡ '+((p.likes||[]).length);
+      const comments=document.createElement('span');comments.textContent='评论 '+((p.comments||[]).length);
+      actions.append(like,comments);card.append(actions);
+      const thread=document.createElement('div');thread.className='cm-comments';
+      (p.comments||[]).forEach(cm=>{const line=document.createElement('p');line.className='cm-comment';const who=document.createElement('b');who.textContent=(cm.author||'旅人')+'：';const say=document.createElement('span');say.textContent=cm.text||'';line.append(who,say);thread.append(line);});
+      const form=document.createElement('form');form.className='cm-comment-form';form.dataset.commentForm=p.id;
+      const input=document.createElement('input');input.type='text';input.maxLength=180;input.placeholder='写一条评论…';input.setAttribute('aria-label','评论内容');
+      const send=document.createElement('button');send.type='submit';send.textContent='发送';form.append(input,send);thread.append(form);card.append(thread);host.append(card);
+    });
+  }
   function renderCommunity(){
     const c=data.community,home=$('#communityHome');home.hidden=!c.on;$('#communityLogin').hidden=c.on;
     home.classList.toggle('community-home-active',c.on);
     $('#cmCharCount').textContent=data.personas.length;$('#cmPresetCount').textContent=data.presets.length;$('#cmMemoryCount').textContent=data.memories.length;
-    if(c.on){setAvatarEl($('#cmAvatar'),curUser(),maskInitial({name:c.nickname||c.username}));$('#cmNick').textContent=c.nickname||c.username;$('#cmUser').textContent='@'+c.username;$('#cmBio').textContent=c.bio||data.equip.sign||'还没有写简介，先让这里留一片空白。';$('#cmTitle').textContent=data.equip.title||'';applyFrame($('#cmAvatar'),data.equip.frame);}
+    if(c.on){setAvatarEl($('#cmAvatar'),curUser(),maskInitial({name:c.nickname||c.username}));$('#cmNick').textContent=c.nickname||c.username;$('#cmUser').textContent='@'+c.username;$('#cmBio').textContent=c.bio||data.equip.sign||'还没有写简介，先让这里留一片空白。';$('#cmTitle').textContent=data.equip.title||'';applyFrame($('#cmAvatar'),data.equip.frame);renderCommunityFeed();}
     else{$('#cmUsername').value=c.username||'';$('#cmNickname').value=c.nickname||(curUser().name||'').trim();}
   }
   $('#cmEditBio').addEventListener('click',()=>ask({title:'编辑个人简介',hint:'仅保存在当前浏览器，最多 120 字',value:data.community.bio||'',ok:'保存'},v=>{data.community.bio=v.slice(0,120);save();renderCommunity();renderCommunityCard();}));
+  $('#cmPublish').addEventListener('click',()=>{
+    const text=$('#cmPostText').value.trim(),tag=$('#cmPostTag').value.trim().replace(/^#\s*/,'').slice(0,20);
+    if(!text){toast('先写点内容再发布');$('#cmPostText').focus();return;}
+    data.community.posts.unshift({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),username:data.community.username,author:data.community.nickname||data.community.username,text:text.slice(0,1000),tag,createdAt:Date.now(),likes:[],comments:[]});
+    $('#cmPostText').value='';$('#cmPostTag').value='';save();renderCommunityFeed();toast('已发布到本机动态');
+  });
+  $('#cmSearch').addEventListener('input',renderCommunityFeed);
+  $('#cmFeed').addEventListener('click',e=>{
+    const like=e.target.closest('[data-post-like]'),del=e.target.closest('[data-post-delete]');
+    if(like){const p=data.community.posts.find(x=>x.id===like.dataset.postLike);if(!p)return;p.likes=Array.isArray(p.likes)?p.likes:[];const i=p.likes.indexOf(data.community.username);if(i>=0)p.likes.splice(i,1);else p.likes.push(data.community.username);save();renderCommunityFeed();return;}
+    if(del){const p=data.community.posts.find(x=>x.id===del.dataset.postDelete);if(!p||p.username!==data.community.username)return;if(!confirm('删除这条动态？'))return;data.community.posts=data.community.posts.filter(x=>x.id!==p.id);save();renderCommunityFeed();}
+  });
+  $('#cmFeed').addEventListener('submit',e=>{
+    const form=e.target.closest('[data-comment-form]');if(!form)return;e.preventDefault();
+    const input=form.querySelector('input'),text=input.value.trim();if(!text)return;
+    const p=data.community.posts.find(x=>x.id===form.dataset.commentForm);if(!p)return;
+    p.comments=Array.isArray(p.comments)?p.comments:[];p.comments.push({author:data.community.nickname||data.community.username,username:data.community.username,text:text.slice(0,180),createdAt:Date.now()});save();renderCommunityFeed();
+  });
   $('#cmPresets').addEventListener('click',()=>openScreen('presets'));
   $('#cmMemories').addEventListener('click',()=>openScreen('memory'));
   $('#cmLogin').addEventListener('click',()=>{
